@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { FiLogIn } from "react-icons/fi";
 import axios from "axios";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import toast, { Toaster } from "react-hot-toast";
 import { setUserToken } from "../redux/actions";
 import { useDispatch } from "react-redux";
@@ -49,14 +49,6 @@ const LoginForm = ({ selected, onSubmit, formData, setFormData }) => (
         value={formData.password}
         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
       />
-    </div>
-    <div className="flex items-center justify-between mb-6">
-      <Link
-        className="text-sm text-blue-600 hover:underline"
-        to="/forget-password"
-      >
-        Forgot Password?
-      </Link>
     </div>
     <CustomButton
       type="submit"

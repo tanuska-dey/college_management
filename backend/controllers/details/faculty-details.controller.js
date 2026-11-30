@@ -1,9 +1,7 @@
 const facultyDetails = require("../../models/details/faculty-details.model");
-const resetToken = require("../../models/reset-password.model");
 const bcrypt = require("bcryptjs");
 const ApiResponse = require("../../utils/ApiResponse");
 const jwt = require("jsonwebtoken");
-const sendResetMail = require("../../utils/SendMail");
 
 const loginFacultyController = async (req, res) => {
   try {
@@ -195,80 +193,6 @@ const getMyFacultyDetailsController = async (req, res) => {
   }
 };
 
-const sendFacultyResetPasswordEmail = async (req, res) => {
-  try {
-    const { email } = req.body;
-    if (!email) {
-      return ApiResponse.badRequest("Email is required").send(res);
-    }
-
-    const user = await facultyDetails.findOne({ email });
-    if (!user) {
-      return ApiResponse.notFound("No Faculty Found").send(res);
-    }
-
-    const resetTkn = jwt.sign({ _id: user._id }, process.env.JWT_SECRET, {
-      expiresIn: "10m",
-    });
-
-    await resetToken.deleteMany({ type: "FacultyDetails", userId: user._id });
-
-    const resetId = await resetToken.create({
-      resetToken: resetTkn,
-      type: "FacultyDetails",
-      userId: user._id,
-    });
-
-    await sendResetMail(user.email, resetId._id, "faculty");
-
-    return ApiResponse.success(null, "Reset Mail Sent Successfully").send(res);
-  } catch (error) {
-    console.error("Forgot Password Error: ", error);
-    return ApiResponse.internalServerError().send(res);
-  }
-};
-
-const updateFacultyPasswordHandler = async (req, res) => {
-  try {
-    const { resetId } = req.params;
-    const { password } = req.body;
-
-    if (!resetId || !password) {
-      return ApiResponse.badRequest("Password and ResetId are required").send(
-        res
-      );
-    }
-
-    const resetTkn = await resetToken.findById(resetId);
-    if (!resetTkn) {
-      return ApiResponse.notFound("No Reset Request Found").send(res);
-    }
-
-    const verifyToken = jwt.verify(resetTkn.resetToken, process.env.JWT_SECRET);
-    if (!verifyToken) {
-      return ApiResponse.unauthorized("Token Expired or Invalid").send(res);
-    }
-
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    await facultyDetails.findByIdAndUpdate(verifyToken._id, {
-      password: hashedPassword,
-    });
-
-    await resetToken.deleteMany({
-      type: "FacultyDetails",
-      userId: verifyToken._id,
-    });
-
-    return ApiResponse.success(null, "Password Updated Successfully!").send(
-      res
-    );
-  } catch (error) {
-    console.error("Password Update Error: ", error);
-    return ApiResponse.internalServerError().send(res);
-  }
-};
-
 const updateLoggedInPasswordController = async (req, res) => {
   try {
     const { currentPassword, newPassword } = req.body;
@@ -322,7 +246,5 @@ module.exports = {
   deleteFacultyController,
   getAllFacultyController,
   getMyFacultyDetailsController,
-  sendFacultyResetPasswordEmail,
-  updateFacultyPasswordHandler,
   updateLoggedInPasswordController,
 };

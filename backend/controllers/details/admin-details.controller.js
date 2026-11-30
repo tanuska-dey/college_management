@@ -1,9 +1,7 @@
 const adminDetails = require("../../models/details/admin-details.model");
-const resetToken = require("../../models/reset-password.model");
 const bcrypt = require("bcryptjs");
 const ApiResponse = require("../../utils/ApiResponse");
 const jwt = require("jsonwebtoken");
-const sendResetMail = require("../../utils/SendMail");
 
 const loginAdminController = async (req, res, next) => {
   try {
@@ -209,93 +207,6 @@ const deleteDetailsController = async (req, res, next) => {
   }
 };
 
-const sendForgetPasswordEmail = async (req, res) => {
-  try {
-    const { email } = req.body;
-    if (!email) {
-      return ApiResponse.badRequest("Email is required").send(res);
-    }
-
-    const user = await adminDetails.findOne({ email });
-
-    if (!user) {
-      return ApiResponse.notFound("No Admin Found").send(res);
-    }
-    const resetTkn = jwt.sign(
-      {
-        _id: user._id,
-      },
-      process.env.JWT_SECRET,
-      {
-        expiresIn: "10m",
-      }
-    );
-
-    await resetToken.deleteMany({
-      type: "AdminDetails",
-      userId: user._id,
-    });
-
-    const resetId = await resetToken.create({
-      resetToken: resetTkn,
-      type: "AdminDetails",
-      userId: user._id,
-    });
-
-    await sendResetMail(user.email, resetId._id, "admin");
-
-    return ApiResponse.success(null, "Reset Mail Send Successful").send(res);
-  } catch (error) {
-    console.error("Delete Details Error: ", error);
-    return ApiResponse.internalServerError().send(res);
-  }
-};
-
-const updatePasswordHandler = async (req, res) => {
-  try {
-    const { resetId } = req.params;
-    const { password } = req.body;
-    if (!resetId || !password) {
-      return ApiResponse.badRequest("Password and ResetId is Required").send(
-        res
-      );
-    }
-
-    const resetTkn = await resetToken.findById(resetId);
-
-    if (!resetTkn) {
-      return ApiResponse.notFound("No Reset Request Found").send(res);
-    }
-
-    const verifyToken = await jwt.verify(
-      resetTkn.resetToken,
-      process.env.JWT_SECRET
-    );
-
-    if (!verifyToken) {
-      return ApiResponse.notFound("Token Expired").send(res);
-    }
-
-    const salt = await bcrypt.genSalt(10);
-
-    const hashedPassword = await bcrypt.hash(password, salt);
-
-    await adminDetails.findByIdAndUpdate(verifyToken._id, {
-      password: hashedPassword,
-    });
-
-    await resetToken.deleteMany({
-      type: "AdminDetails",
-      userId: verifyToken._id,
-    });
-
-    return ApiResponse.success(null, "Password Updated!").send(res);
-  } catch (error) {
-    console.error("Delete Details Error: ", error);
-    return ApiResponse.internalServerError().send(res);
-  }
-};
-
 const updateLoggedInPasswordController = async (req, res) => {
   try {
     const { currentPassword, newPassword } = req.body;
@@ -349,7 +260,5 @@ module.exports = {
   updateDetailsController,
   deleteDetailsController,
   getMyDetailsController,
-  sendForgetPasswordEmail,
-  updatePasswordHandler,
   updateLoggedInPasswordController,
 };
