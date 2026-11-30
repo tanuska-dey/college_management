@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import CustomButton from "../../components/CustomButton";
 import UpdatePasswordLoggedIn from "../../components/UpdatePasswordLoggedIn";
+import ProfileAvatar from "../../components/ProfileAvatar";
 
 const Profile = ({ profileData }) => {
   const [showPasswordUpdate, setShowPasswordUpdate] = useState(false);
@@ -19,14 +20,18 @@ const Profile = ({ profileData }) => {
       {/* Header Section */}
       <div className="flex items-center gap-8 mb-12 border-b pb-8 justify-between">
         <div className="flex items-center gap-8">
-          <img
-            src={`${process.env.REACT_APP_MEDIA_LINK}/${profileData.profile}`}
+          <ProfileAvatar
+            profile={profileData.profile}
+            firstName={profileData.firstName}
+            lastName={profileData.lastName}
             alt="Profile"
             className="w-40 h-40 rounded-full object-cover ring-4 ring-blue-500 ring-offset-4"
           />
           <div>
             <h1 className="text-4xl font-bold text-gray-900 mb-2">
-              {`${profileData.firstName} ${profileData.middleName} ${profileData.lastName}`}
+              {[profileData.firstName, profileData.middleName, profileData.lastName]
+                .filter(Boolean)
+                .join(" ")}
             </h1>
             <p className="text-lg text-gray-600 mb-1">
               {profileData.enrollmentNo}

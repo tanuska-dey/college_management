@@ -10,6 +10,7 @@ import Loading from "../../components/Loading";
 const Admin = () => {
   const [data, setData] = useState({
     firstName: "",
+    middleName: "",
     lastName: "",
     email: "",
     phone: "",
@@ -139,6 +140,7 @@ const Admin = () => {
   const editAdminHandler = (admin) => {
     setData({
       firstName: admin.firstName || "",
+      middleName: admin.middleName || "",
       lastName: admin.lastName || "",
       email: admin.email || "",
       phone: admin.phone || "",
@@ -193,6 +195,7 @@ const Admin = () => {
   const resetForm = () => {
     setData({
       firstName: "",
+      middleName: "",
       lastName: "",
       email: "",
       phone: "",
@@ -218,6 +221,7 @@ const Admin = () => {
     setShowAddForm(false);
     setIsEditing(false);
     setSelectedAdminId(null);
+    setFile(null);
   };
 
   const handleInputChange = (field, value) => {
@@ -269,7 +273,7 @@ const Admin = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Profile Photo
+                    Profile Photo (Optional)
                   </label>
                   <input
                     type="file"
@@ -291,6 +295,20 @@ const Admin = () => {
                     }
                     className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Middle Name (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={data.middleName}
+                    onChange={(e) =>
+                      handleInputChange("middleName", e.target.value)
+                    }
+                    className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
 
@@ -611,7 +629,11 @@ const Admin = () => {
               {admins && admins.length > 0 ? (
                 admins.map((item, index) => (
                   <tr key={index} className="border-b hover:bg-blue-50">
-                    <td className="py-4 px-6">{`${item.firstName} ${item.lastName}`}</td>
+                    <td className="py-4 px-6">
+                      {[item.firstName, item.middleName, item.lastName]
+                        .filter(Boolean)
+                        .join(" ")}
+                    </td>
                     <td className="py-4 px-6">{item.email}</td>
                     <td className="py-4 px-6">{item.phone}</td>
                     <td className="py-4 px-6">{item.employeeId}</td>

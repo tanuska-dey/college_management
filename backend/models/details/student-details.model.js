@@ -66,6 +66,7 @@ const studentDetailsSchema = new mongoose.Schema(
     },
     profile: {
       type: String,
+      default: "",
     },
     status: {
       type: String,

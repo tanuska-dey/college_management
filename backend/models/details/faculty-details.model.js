@@ -10,6 +10,10 @@ const facultyDetailsSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    middleName: {
+      type: String,
+      default: "",
+    },
     lastName: {
       type: String,
       required: true,
@@ -24,6 +28,7 @@ const facultyDetailsSchema = new mongoose.Schema(
     },
     profile: {
       type: String,
+      default: "",
     },
     address: {
       type: String,

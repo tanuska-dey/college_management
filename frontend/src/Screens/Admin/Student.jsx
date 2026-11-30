@@ -7,6 +7,7 @@ import DeleteConfirm from "../../components/DeleteConfirm";
 import axiosWrapper from "../../utils/AxiosWrapper";
 import CustomButton from "../../components/CustomButton";
 import NoData from "../../components/NoData";
+import ProfileAvatar from "../../components/ProfileAvatar";
 import { CgDanger } from "react-icons/cg";
 
 const Student = () => {
@@ -435,19 +436,20 @@ const Student = () => {
                     {students.map((student) => (
                       <tr key={student._id} className="hover:bg-gray-50">
                         <td className="px-6 py-4 border-b">
-                          <img
-                            src={`${process.env.REACT_APP_MEDIA_LINK}/${student.profile}`}
+                          <ProfileAvatar
+                            profile={student.profile}
+                            firstName={student.firstName}
+                            lastName={student.lastName}
                             alt={`${student.firstName}'s profile`}
                             className="w-12 h-12 object-cover rounded-full"
-                            onError={(e) => {
-                              e.target.src =
-                                "https://images.unsplash.com/photo-1744315900478-fa44dc6a4e89?q=80&w=3087&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D";
-                            }}
+                            iconClassName="text-lg"
+                            initialsClassName="text-sm"
                           />
                         </td>
                         <td className="px-6 py-4 border-b">
-                          {student.firstName} {student.middleName}{" "}
-                          {student.lastName}
+                          {[student.firstName, student.middleName, student.lastName]
+                            .filter(Boolean)
+                            .join(" ")}
                         </td>
                         <td className="px-6 py-4 border-b">
                           {student.enrollmentNo}
@@ -532,7 +534,7 @@ const Student = () => {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Middle Name
+                    Middle Name (Optional)
                   </label>
                   <input
                     type="text"
@@ -676,7 +678,7 @@ const Student = () => {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Profile Photo
+                    Profile Photo (Optional)
                   </label>
                   <input
                     type="file"

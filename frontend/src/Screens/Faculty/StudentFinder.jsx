@@ -4,6 +4,7 @@ import Heading from "../../components/Heading";
 import axiosWrapper from "../../utils/AxiosWrapper";
 import CustomButton from "../../components/CustomButton";
 import NoData from "../../components/NoData";
+import ProfileAvatar from "../../components/ProfileAvatar";
 
 const StudentFinder = () => {
   const [searchParams, setSearchParams] = useState({
@@ -225,19 +226,20 @@ const StudentFinder = () => {
                       onClick={() => handleRowClick(student)}
                     >
                       <td className="px-6 py-4 border-b">
-                        <img
-                          src={`${process.env.REACT_APP_MEDIA_LINK}/${student.profile}`}
+                        <ProfileAvatar
+                          profile={student.profile}
+                          firstName={student.firstName}
+                          lastName={student.lastName}
                           alt={`${student.firstName}'s profile`}
                           className="w-12 h-12 object-cover rounded-full"
-                          onError={(e) => {
-                            e.target.src =
-                              "https://images.unsplash.com/photo-1744315900478-fa44dc6a4e89?q=80&w=3087&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D";
-                          }}
+                          iconClassName="text-lg"
+                          initialsClassName="text-sm"
                         />
                       </td>
                       <td className="px-6 py-4 border-b">
-                        {student.firstName} {student.middleName}{" "}
-                        {student.lastName}
+                        {[student.firstName, student.middleName, student.lastName]
+                          .filter(Boolean)
+                          .join(" ")}
                       </td>
                       <td className="px-6 py-4 border-b">
                         {student.enrollmentNo}
@@ -282,14 +284,14 @@ const StudentFinder = () => {
 
               <div className="flex flex-col md:flex-row gap-8 mb-8">
                 <div className="w-full md:w-1/3">
-                  <img
-                    src={`${process.env.REACT_APP_MEDIA_LINK}/${selectedStudent.profile}`}
+                  <ProfileAvatar
+                    profile={selectedStudent.profile}
+                    firstName={selectedStudent.firstName}
+                    lastName={selectedStudent.lastName}
                     alt={`${selectedStudent.firstName}'s profile`}
-                    className="w-full h-auto object-cover rounded-lg"
-                    onError={(e) => {
-                      e.target.src =
-                        "https://images.unsplash.com/photo-1744315900478-fa44dc6a4e89?q=80&w=3087&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D";
-                    }}
+                    className="w-full h-64 object-cover rounded-lg"
+                    iconClassName="text-5xl"
+                    initialsClassName="text-5xl"
                   />
                 </div>
 
@@ -300,8 +302,13 @@ const StudentFinder = () => {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <p>
                       <span className="font-medium">Full Name:</span>{" "}
-                      {selectedStudent.firstName} {selectedStudent.middleName}{" "}
-                      {selectedStudent.lastName}
+                      {[
+                        selectedStudent.firstName,
+                        selectedStudent.middleName,
+                        selectedStudent.lastName,
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
                     </p>
                     <p>
                       <span className="font-medium">Gender:</span>{" "}
